@@ -122,3 +122,12 @@ jobs:
           else
             gh release upload "$TAG" dist/* --clobber
           fi
+
+  publish-repo-json:
+    if: github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/payload-manager.yml
+    with:
+      tag: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}

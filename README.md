@@ -64,7 +64,7 @@ This is a startup-order recommendation for that combination, not a list of build
 To receive `kstuff-ng-p2k` updates directly inside [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager), open **Settings -> Manage Sources -> Add Source** and paste:
 
 ```text
-https://github.com/Pharaoh2k/kstuff-ng-p2k/releases/latest/download/repo.json
+https://github.com/nayeemnazmul/kstuff-ng-p2k/releases/latest/download/repo.json
 ```
 
 <details>

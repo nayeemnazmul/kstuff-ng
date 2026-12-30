@@ -3,6 +3,7 @@ name: Build and release
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   release:
     types: [published]
@@ -95,7 +96,7 @@ jobs:
           retention-days: 14
 
   publish:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -110,9 +111,14 @@ jobs:
       - name: Verify downloaded payload
         run: cd dist && sha256sum --check kstuff.elf.sha256
 
-      - name: Attach payloads to release
+      - name: Create release and attach payloads
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/* --clobber
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --notes "Automated build from tag $TAG." dist/*
+          else
+            gh release upload "$TAG" dist/* --clobber
+          fi
